@@ -20,8 +20,8 @@ REPO = DIR.parent.parent
 sys.path.append(str(DIR.parent))
 
 from search_parser import SearchParser
-from suite import SUITE_CNOT_SYNTHESIS, SUITE_IPC_OPTIMAL_STRIPS, SUITE_IPC_OPTIMAL_ADL, SUITE_IPC_SATISFICING_STRIPS, SUITE_IPC_LEARNING, SUITE_AUTOSCALE_OPTIMAL_STRIPS, SUITE_HTG, SUITE_IPC2023_NUMERIC, SUITE_PUSHWORLD, SUITE_BELUGA2025_SCALABILITY_DETERMINISTIC, SUITE_MINEPDDL
-from suite_test import SUITE_CNOT_SYNTHESIS_TEST, SUITE_IPC_OPTIMAL_STRIPS_TEST, SUITE_IPC_OPTIMAL_ADL_TEST, SUITE_IPC_SATISFICING_STRIPS_TEST, SUITE_IPC_LEARNING_TEST, SUITE_AUTOSCALE_OPTIMAL_STRIPS_TEST, SUITE_HTG_TEST, SUITE_IPC2023_NUMERIC_TEST, SUITE_PUSHWORLD_TEST, SUITE_BELUGA2025_SCALABILITY_DETERMINISTIC_TEST, SUITE_MINEPDDL_TEST
+from suite import SUITE_CNOT_SYNTHESIS, SUITE_IPC_OPTIMAL_STRIPS, SUITE_IPC_OPTIMAL_ADL, SUITE_IPC_SATISFICING_STRIPS, SUITE_IPC_LEARNING, SUITE_AUTOSCALE_OPTIMAL_STRIPS, SUITE_HTG, SUITE_IPC2023_NUMERIC, SUITE_PUSHWORLD, SUITE_BELUGA2025_SCALABILITY_DETERMINISTIC, SUITE_MINEPDDL, SUITE_IPC_SATISFICING_ADL
+from suite_test import SUITE_CNOT_SYNTHESIS_TEST, SUITE_IPC_OPTIMAL_STRIPS_TEST, SUITE_IPC_OPTIMAL_ADL_TEST, SUITE_IPC_SATISFICING_STRIPS_TEST, SUITE_IPC_LEARNING_TEST, SUITE_AUTOSCALE_OPTIMAL_STRIPS_TEST, SUITE_HTG_TEST, SUITE_IPC2023_NUMERIC_TEST, SUITE_PUSHWORLD_TEST, SUITE_BELUGA2025_SCALABILITY_DETERMINISTIC_TEST, SUITE_MINEPDDL_TEST, SUITE_IPC_SATISFICING_ADL_TEST
 
 
 
@@ -55,37 +55,35 @@ else:
 
 if REMOTE:
     SUITES = [
-        ("cnot-synthesis", SUITE_CNOT_SYNTHESIS),
-        ("downward-benchmarks", SUITE_IPC_OPTIMAL_STRIPS),
-        ("downward-benchmarks", SUITE_IPC_OPTIMAL_ADL),
+        #("cnot-synthesis", SUITE_CNOT_SYNTHESIS),
+        #("downward-benchmarks", SUITE_IPC_OPTIMAL_STRIPS),
+        #("downward-benchmarks", SUITE_IPC_OPTIMAL_ADL),
         ("downward-benchmarks", SUITE_IPC_SATISFICING_STRIPS),
-        ("ipc2023-learning", SUITE_IPC_LEARNING),
-        ("autoscale-benchmarks-main/21.11-optimal-strips", SUITE_AUTOSCALE_OPTIMAL_STRIPS),
+        ("downward-benchmarks", SUITE_IPC_SATISFICING_ADL),
+        #("ipc2023-learning", SUITE_IPC_LEARNING),
+        #("autoscale-benchmarks-main/21.11-optimal-strips", SUITE_AUTOSCALE_OPTIMAL_STRIPS),
         ("htg-domains/flat", SUITE_HTG),
-        ("ipc2023-numeric", SUITE_IPC2023_NUMERIC),
-        ("pushworld", SUITE_PUSHWORLD),
-        ("beluga2025", SUITE_BELUGA2025_SCALABILITY_DETERMINISTIC),
-        ("mine-pddl", SUITE_MINEPDDL),
-        ("mine-pddl-numeric", SUITE_MINEPDDL)
+        #("pushworld", SUITE_PUSHWORLD),
+        #("beluga2025", SUITE_BELUGA2025_SCALABILITY_DETERMINISTIC),
+        #("mine-pddl", SUITE_MINEPDDL),
     ]
-    TIME_LIMIT = 30 * 60
+    WALL_TIME_LIMIT = 30 * 60
 else:
     SUITES = [
         # ("downward-benchmarks", ["gripper:prob01.pddl"]), 
         #("cnot-synthesis", SUITE_CNOT_SYNTHESIS_TEST),
-        ("downward-benchmarks", SUITE_IPC_OPTIMAL_STRIPS_TEST),
-        ("downward-benchmarks", SUITE_IPC_OPTIMAL_ADL_TEST),
-        #("downward-benchmarks", SUITE_IPC_SATISFICING_STRIPS_TEST),
+        #("downward-benchmarks", SUITE_IPC_OPTIMAL_STRIPS_TEST),
+        #("downward-benchmarks", SUITE_IPC_OPTIMAL_ADL_TEST),
+        ("downward-benchmarks", SUITE_IPC_SATISFICING_STRIPS_TEST),
+        ("downward-benchmarks", SUITE_IPC_SATISFICING_ADL_TEST),
         #("ipc2023-learning", SUITE_IPC_LEARNING_TEST),
         #("autoscale-benchmarks-main/21.11-optimal-strips", SUITE_AUTOSCALE_OPTIMAL_STRIPS_TEST),
         #("htg-domains/flat", SUITE_HTG_TEST),
-        #("ipc2023-numeric", SUITE_IPC2023_NUMERIC_TEST),
         #("pushworld", SUITE_PUSHWORLD_TEST),
         #("beluga2025", SUITE_BELUGA2025_SCALABILITY_DETERMINISTIC_TEST),
         #("mine-pddl", SUITE_MINEPDDL_TEST),
-        #("mine-pddl-numeric", SUITE_MINEPDDL_TEST)
     ]
-    TIME_LIMIT = 5
+    WALL_TIME_LIMIT = 5
 
 ATTRIBUTES = [
     "run_dir",
@@ -122,7 +120,7 @@ for prefix, SUITE in SUITES:
         run.add_command(
             "run_planner",
             ["{planner_exe}", PLANNER_DIR, "{domain}", "{problem}"],
-            time_limit=TIME_LIMIT,
+            wall_time_limit=WALL_TIME_LIMIT,
             memory_limit=MEMORY_LIMIT,
         )
         # AbsoluteReport needs the following properties:
@@ -132,7 +130,7 @@ for prefix, SUITE in SUITES:
         run.set_property("algorithm", "powerlifted-lazy-gbfs-ff-pref-ff")
         # BaseReport needs the following properties:
         # 'time_limit', 'memory_limit'.
-        run.set_property("time_limit", TIME_LIMIT)
+        run.set_property("wall_time_limit", WALL_TIME_LIMIT)
         run.set_property("memory_limit", MEMORY_LIMIT)
         # Every run has to have a unique id in the form of a list.
         # The algorithm name is only really needed when there are
