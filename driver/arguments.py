@@ -28,6 +28,7 @@ EVALUATOR_CHOICES = ["blind",
                      "add",
                      "hmax",
                      "ff",
+                     "ff-noremove",
                      "rff"]
 
 SUCCESSOR_GENERATOR_CHOICES = ['yannakakis',

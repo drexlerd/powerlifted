@@ -30,6 +30,11 @@ Heuristic *HeuristicFactory::create(const Options &opt, const Task &task)
     else if (utils::iequals(method, "ff")) {
         return new FFHeuristic(task, DatalogTransformationOptions());
     }
+    else if (utils::iequals(method, "ff-noremove")) {
+        // Keeps the action predicates: one rule per action schema derives the action atom, and each effect follows
+        // from it. Run with --keep-action-predicates so that the translator keeps them as well.
+        return new FFHeuristic(task, DatalogTransformationOptions(true, true, false));
+    }
     else if (utils::iequals(method, "goalcount")) {
         return new Goalcount();
     }
