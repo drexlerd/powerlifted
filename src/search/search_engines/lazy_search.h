@@ -23,10 +23,14 @@ protected:
     int heuristic_layer{};
     bool all_operators_preferred;
     bool prune_relaxed_useless_operators;
+    // Prefer a successor iff its ground action is in the relaxed plan (as Fast Downward does), instead of iff it
+    // contains a useful atom. Needs a heuristic that fills get_preferred_actions().
+    bool action_based_preferred;
 public:
-    explicit LazySearch(bool dual_queue, bool prune) :
+    explicit LazySearch(bool dual_queue, bool prune, bool action_based_preferred = false) :
         all_operators_preferred(dual_queue),
-        prune_relaxed_useless_operators(prune)
+        prune_relaxed_useless_operators(prune),
+        action_based_preferred(action_based_preferred)
     {
         priority_preferred = 0;
         priority_regular = 0;

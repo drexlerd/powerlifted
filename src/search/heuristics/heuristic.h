@@ -21,6 +21,10 @@ protected:
 protected:
     std::vector<bool> useful_nullary_atoms;
 
+    // The ground actions (schema index, parameter instantiation) of the last relaxed plan, sorted. Only FF with
+    // action predicates kept (ff-noremove) fills it; lazy-po-actions prefers exactly the successors of these actions.
+    std::vector<std::pair<int, std::vector<int>>> preferred_actions;
+
 public:
     virtual ~Heuristic() = default;
 
@@ -39,6 +43,10 @@ public:
 
     const std::vector<std::vector<GroundAtom>> &get_useful_atoms() const {
         return useful_atoms;
+    }
+
+    const std::vector<std::pair<int, std::vector<int>>> &get_preferred_actions() const {
+        return preferred_actions;
     }
 
     const std::vector<bool> &get_useful_nullary_atoms() const {

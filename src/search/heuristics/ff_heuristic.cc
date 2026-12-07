@@ -12,10 +12,11 @@ using namespace std;
 class FFAnnotation : public datalog::Annotation {
     int rule_schema;
     std::vector<GroundAction> &pi_ff;
+    std::vector<GroundAction> &preferred_actions;
 
 public:
-    FFAnnotation(int rule_schema, std::vector<GroundAction> &pi_ff) : rule_schema(rule_schema),
-                                                                      pi_ff(pi_ff) {}
+    FFAnnotation(int rule_schema, std::vector<GroundAction> &pi_ff, std::vector<GroundAction> &preferred_actions)
+        : rule_schema(rule_schema), pi_ff(pi_ff), preferred_actions(preferred_actions) {}
 
     void execute(int head,
                  const datalog::Datalog &datalog) override {
@@ -23,6 +24,14 @@ public:
 
         GroundAction a(make_pair(rule_schema, parameters));
         pi_ff.push_back(a);
+
+        const datalog::Fact &f = datalog.get_fact_by_index(head);
+        if (f.is_pred_symbol_new()) {
+            std::vector<int> instantiation;
+            for (const datalog::Term &t : f.get_arguments())
+                instantiation.push_back(t.get_index());
+            preferred_actions.emplace_back(rule_schema, std::move(instantiation));
+        }
     }
 
     bool operator==(const Annotation &other) override {
@@ -42,6 +51,7 @@ FFHeuristic::FFHeuristic(const Task &task, DatalogTransformationOptions opts) :
 
 int FFHeuristic::compute_heuristic(const DBState &s, const Task &task) {
     pi_ff.clear();
+    preferred_actions.clear();
     if (task.is_goal((s))) return 0;
 
     std::vector<datalog::Fact> state_facts = get_datalog_facts_from_state(s, task);
@@ -55,6 +65,8 @@ int FFHeuristic::compute_heuristic(const DBState &s, const Task &task) {
 
     std::sort(pi_ff.begin(), pi_ff.end());
     pi_ff.erase(std::unique(pi_ff.begin(), pi_ff.end()), pi_ff.end());
+    std::sort(preferred_actions.begin(), preferred_actions.end());
+    preferred_actions.erase(std::unique(preferred_actions.begin(), preferred_actions.end()), preferred_actions.end());
 
     //for (const auto &action : pi_ff) {
     //    ff_cost += task.get_action_schema_by_index(action.first).get_cost();
@@ -77,7 +89,7 @@ datalog::AnnotationGenerator FFHeuristic::get_annotation_generator() {
         // TODO Replace this check with enum
         if (action_schema_id < 0)
             return nullptr;
-        return make_unique<FFAnnotation>(action_schema_id, pi_ff);
+        return make_unique<FFAnnotation>(action_schema_id, pi_ff, preferred_actions);
     };
     return annotation_generator;
 }
