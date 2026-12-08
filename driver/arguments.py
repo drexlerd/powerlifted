@@ -21,7 +21,9 @@ SEARCH_CHOICES = ["astar",
                   "iw2gc",
                   "lazy",
                   "lazy-po",
+                  "lazy-po-alt",
                   "lazy-po-actions",
+                  "lazy-po-actions-alt",
                   "lazy-prune"]
 
 EVALUATOR_CHOICES = ["blind",

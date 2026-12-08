@@ -70,8 +70,14 @@ SearchBase *SearchFactory::create(const Options &opt, const std::string &method)
     else if (utils::iequals(method, "lazy-po")) {
         return new LazySearch<SparsePackedState>(false, false);
     }
+    else if (utils::iequals(method, "lazy-po-alt")) {
+        return new LazySearch<SparsePackedState>(false, false, false, true);
+    }
     else if (utils::iequals(method, "lazy-po-actions")) {
         return new LazySearch<SparsePackedState>(false, false, true);
+    }
+    else if (utils::iequals(method, "lazy-po-actions-alt")) {
+        return new LazySearch<SparsePackedState>(false, false, true, true);
     }
     else if (utils::iequals(method, "lazy-prune")) {
         return new LazySearch<SparsePackedState>(false, true);
