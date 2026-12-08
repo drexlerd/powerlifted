@@ -11,12 +11,14 @@ using namespace std;
 
 class FFAnnotation : public datalog::Annotation {
     int rule_schema;
+    size_t num_parameters;
     std::vector<GroundAction> &pi_ff;
     std::vector<GroundAction> &preferred_actions;
 
 public:
-    FFAnnotation(int rule_schema, std::vector<GroundAction> &pi_ff, std::vector<GroundAction> &preferred_actions)
-        : rule_schema(rule_schema), pi_ff(pi_ff), preferred_actions(preferred_actions) {}
+    FFAnnotation(int rule_schema, size_t num_parameters, std::vector<GroundAction> &pi_ff,
+                 std::vector<GroundAction> &preferred_actions)
+        : rule_schema(rule_schema), num_parameters(num_parameters), pi_ff(pi_ff), preferred_actions(preferred_actions) {}
 
     void execute(int head,
                  const datalog::Datalog &datalog) override {
@@ -25,13 +27,13 @@ public:
         GroundAction a(make_pair(rule_schema, parameters));
         pi_ff.push_back(a);
 
-        const datalog::Fact &f = datalog.get_fact_by_index(head);
-        if (f.is_pred_symbol_new()) {
-            std::vector<int> instantiation;
-            for (const datalog::Term &t : f.get_arguments())
-                instantiation.push_back(t.get_index());
-            preferred_actions.emplace_back(rule_schema, std::move(instantiation));
-        }
+        // The annotated rule is the action rule or, with action predicates removed, an effect rule merged with it, which
+        // takes over the action rule's variable source table (action_predicate_removal.h). That table starts with the
+        // action's parameters in order, and later transformations only update entries in place or append new ones, so
+        // the first entries of the recovered instantiation are the ground action, also for split rules.
+        assert(parameters.size() >= num_parameters);
+        preferred_actions.emplace_back(rule_schema,
+                                       std::vector<int>(parameters.begin(), parameters.begin() + num_parameters));
     }
 
     bool operator==(const Annotation &other) override {
@@ -89,7 +91,9 @@ datalog::AnnotationGenerator FFHeuristic::get_annotation_generator() {
         // TODO Replace this check with enum
         if (action_schema_id < 0)
             return nullptr;
-        return make_unique<FFAnnotation>(action_schema_id, pi_ff, preferred_actions);
+        return make_unique<FFAnnotation>(action_schema_id,
+                                         task.get_action_schema_by_index(action_schema_id).get_parameters().size(),
+                                         pi_ff, preferred_actions);
     };
     return annotation_generator;
 }

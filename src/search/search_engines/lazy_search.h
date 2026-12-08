@@ -35,6 +35,8 @@ protected:
     // Prefer a successor iff its ground action is in the relaxed plan (as Fast Downward does), instead of iff it
     // contains a useful atom. Needs a heuristic that fills get_preferred_actions().
     bool action_based_preferred;
+    // Generated successors that are preferred, to check that the preferred actions match applicable ones.
+    long num_preferred_generated = 0;
 public:
     explicit LazySearch(bool dual_queue, bool prune, bool action_based_preferred = false, bool alternate = false) :
         alternate(alternate),

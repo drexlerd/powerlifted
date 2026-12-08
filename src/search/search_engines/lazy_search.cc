@@ -106,6 +106,7 @@ utils::ExitCode LazySearch<PackedStateT>::search(const Task &task,
                 ? std::binary_search(heuristic.get_preferred_actions().begin(), heuristic.get_preferred_actions().end(),
                                      std::make_pair(op_id.get_index(), op_id.get_instantiation()))
                 : is_useful_operator(task, s, heuristic.get_useful_atoms());
+            num_preferred_generated += is_preferred;
             if (child_node.status==SearchNode::Status::NEW) {
                 // Inserted for the first time in the map
                 child_node.open(dist, h);
@@ -140,6 +141,7 @@ template <class PackedStateT>
 void LazySearch<PackedStateT>::print_statistics() const {
     statistics.print_detailed_statistics();
     space.print_statistics();
+    std::cout << "Preferred successors: " << num_preferred_generated << std::endl;
 }
 
 
