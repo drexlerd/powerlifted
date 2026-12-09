@@ -48,19 +48,11 @@ void RuleBase::update_conditions(DatalogAtom new_atom,
 
             p.first = final_index; // Now this points to the final conditions of the rule
 
-            // Then, we find out the position of its entry in the table
-            bool found_correspondence = false;
-            for (const DatalogAtom &b : new_rule_conditions) {
-                for (const Term &body_arg : b.get_arguments()) {
-                    if (body_arg.is_object()) continue;
-                    if (body_arg.get_index() == term_index) {
-                        p.second = variable_source_new_rule.get_table_entry_index_from_term(term_index);
-                        found_correspondence = true;
-                        break;
-                    }
-                }
-                if (found_correspondence) break;
-            }
+            // Then, we find out the position of its entry in the table of the new rule. The variable need not occur
+            // in the new rule's body: it may only be reachable through the table of one of its body atoms' achievers
+            // (add_missing_entries_to_source_table adds an entry for it), so look it up in the table, not the body.
+            assert(variable_source_new_rule.has_term(term_index));
+            p.second = variable_source_new_rule.get_table_entry_index_from_term(term_index);
         }
         else {
             for (int i = int(body_ids.size())-1; i >= 0; --i) {

@@ -9,6 +9,7 @@
 #include "../rules/product.h"
 #include "../rules/project.h"
 
+#include <algorithm>
 #include <set>
 #include <unordered_map>
 
@@ -32,6 +33,8 @@ bool Datalog::remove_duplicate_rules() {
     std::vector<bool> will_be_deleted(rules.size(), false);
     for (size_t i = 0; i < rules.size(); i++) {
         std::set<size_t> equivalent_to_i;
+        // The rule that defines each predicate merged into predicate_i, to remap variable source entries below.
+        std::unordered_map<int, size_t> rule_of_predicate;
         // We only consider rules that have newly introduced predicate symbols as candidates for deletion
         if (!rules[i]->get_effect().is_pred_symbol_new() or will_be_deleted[i])
             continue;
@@ -52,6 +55,7 @@ bool Datalog::remove_duplicate_rules() {
             else if (num_defining_rules[predicate_i] == 1 &&
                      num_defining_rules[predicate_j] == 1) {
                 equivalent_to_i.insert(predicate_j);
+                rule_of_predicate[predicate_j] = j;
                 to_be_deleted.emplace_back(j);
                 will_be_deleted[j] = true;
             }
@@ -60,7 +64,8 @@ bool Datalog::remove_duplicate_rules() {
         for (size_t j = 0; j < rules.size(); j++) {
             size_t counter = 0;
             for (const DatalogAtom &condition : rules[j]->get_conditions()) {
-                if (equivalent_to_i.count(condition.get_predicate_index()) > 0) {
+                const int old_predicate = condition.get_predicate_index();  // condition is replaced below
+                if (equivalent_to_i.count(old_predicate) > 0) {
                     /*
                      * Whenever equivalent atoms are replaced in rule bodies, we need to use the
                      * old variable names.
@@ -72,6 +77,26 @@ bool Datalog::remove_duplicate_rules() {
                     DatalogAtom new_atom = head_rule_i;
                     new_atom.update_arguments(old_args);
                     rules[j]->replace_single_condition(counter, new_atom);
+
+                    /*
+                     * Indirect entries of rule j that point to this condition give the position of the variable in
+                     * the variable source table of the condition's achiever rule. The achiever is now rule i, whose
+                     * table may list the variables in another order than the table of the removed rule, so map
+                     * each such entry to the entry of rule i with the same source: the two rules have the same
+                     * conditions, so an entry's (condition, position) pair identifies the variable in both.
+                     */
+                    const auto &removed_table =
+                        rules[rule_of_predicate.at(old_predicate)]->get_variable_source_object_by_ref().get_table();
+                    const auto &kept_table = rules[i]->get_variable_source_object_by_ref().get_table();
+                    VariableSource source = rules[j]->get_variable_source_object();
+                    for (std::pair<int, int> &entry : source.get_table()) {
+                        if (entry.first != int(counter))
+                            continue;
+                        auto it = std::find(kept_table.begin(), kept_table.end(), removed_table[entry.second]);
+                        assert(it != kept_table.end());
+                        entry.second = int(it - kept_table.begin());
+                    }
+                    rules[j]->update_variable_source_table(std::move(source));
                 }
                 ++counter;
             }

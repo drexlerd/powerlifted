@@ -80,6 +80,10 @@ public:
         return map_entry_to_term[i];
     }
 
+    bool has_term(int i) const {
+        return map_term_to_entry.count(i) > 0;
+    }
+
     int get_table_entry_index_from_term(int i) const {
         return map_term_to_entry.at(i);
     }
@@ -121,8 +125,8 @@ public:
     }
 
     void add_entry(int term_index, int first, int second) {
-        table.emplace_back(first, second);
         map_term_to_entry.insert(std::make_pair(term_index, table.size()));
+        table.emplace_back(first, second);
         map_entry_to_term.push_back(term_index);
     }
 
