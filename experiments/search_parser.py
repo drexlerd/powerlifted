@@ -71,6 +71,7 @@ class SearchParser(Parser):
         self.add_pattern("exhausted", r"(No solution found!)", type=str)
         self.add_pattern("invalid", r"(Plan invalid)", type=str)
         self.add_pattern("peak_memory_usage_kb", r"Peak memory usage: (\d+) kB", type=int)
+        self.add_pattern("heuristic_time_s", r"Heuristic time: (.+)s", type=float)
 
         self.add_function(process_unsolvable)
         self.add_function(process_invalid)

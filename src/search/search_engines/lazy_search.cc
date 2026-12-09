@@ -19,8 +19,19 @@
 #include <vector>
 #include <algorithm>
 #include <random>
+#include <chrono>
 
 using namespace std;
+
+// Time spent in the heuristic (Datalog evaluation and relaxed plan extraction), printed with the statistics.
+static double heuristic_seconds = 0;
+
+static int timed_heuristic(Heuristic &heuristic, const DBState &state, const Task &task) {
+    const auto start = std::chrono::steady_clock::now();
+    const int h = heuristic.compute_heuristic(state, task);
+    heuristic_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    return h;
+}
 
 template <class PackedStateT>
 utils::ExitCode LazySearch<PackedStateT>::search(const Task &task,
@@ -42,7 +53,7 @@ utils::ExitCode LazySearch<PackedStateT>::search(const Task &task,
     //task.dump_state(task.initial_state);
 
     SearchNode& root_node = space.insert_or_get_previous_node(packer.pack(task.initial_state), LiftedOperatorId::no_operator, StateID::no_state);
-    heuristic_layer = heuristic.compute_heuristic(task.initial_state, task);
+    heuristic_layer = timed_heuristic(heuristic, task.initial_state, task);
     root_node.open(0, heuristic_layer);
     if (heuristic_layer == UNSOLVABLE_STATE) {
         cout << "Initial state is unsolvable!" << endl;
@@ -63,7 +74,7 @@ utils::ExitCode LazySearch<PackedStateT>::search(const Task &task,
             continue;
         }
         node.close();
-        int h = heuristic.compute_heuristic(state, task);
+        int h = timed_heuristic(heuristic, state, task);
         statistics.inc_evaluations();
         statistics.inc_evaluated_states();
         if (h == UNSOLVABLE_STATE) {
@@ -142,6 +153,7 @@ void LazySearch<PackedStateT>::print_statistics() const {
     statistics.print_detailed_statistics();
     space.print_statistics();
     std::cout << "Preferred successors: " << num_preferred_generated << std::endl;
+    std::cout << "Heuristic time: " << heuristic_seconds << "s" << std::endl;
 }
 
 
