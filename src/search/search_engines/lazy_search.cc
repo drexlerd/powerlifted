@@ -1,5 +1,9 @@
 #include "lazy_search.h"
 
+#include <cstdlib>
+#include <fstream>
+#include <string>
+
 #include "search.h"
 #include "utils.h"
 
@@ -50,6 +54,14 @@ utils::ExitCode LazySearch<PackedStateT>::search(const Task &task,
     }
     statistics.inc_evaluations();
     cout << "Initial heuristic value " << heuristic_layer << endl;
+    // Measure the memory of the Datalog evaluation without the search: print the peak resident memory and exit.
+    if (std::getenv("PL_INITIAL_EVALUATION_ONLY")) {
+        std::ifstream status("/proc/self/status");
+        for (std::string line; std::getline(status, line);)
+            if (line.rfind("VmHWM:", 0) == 0)
+                cout << "[Initial] " << line << endl;
+        std::_Exit(0);
+    }
     statistics.report_f_value_progress(heuristic_layer);
     regular_open_list.do_insertion(root_node.state_id, make_pair(heuristic_layer, 0));
 
